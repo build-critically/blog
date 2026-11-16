@@ -17,8 +17,8 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      // Newsletter status pages (check your inbox, confirmed, …) aren't for search engines.
-      filter: (page) => !new URL(page).pathname.startsWith('/newsletter/'),
+      // Newsletter and contact status pages (check your inbox, sent, …) aren't for search engines.
+      filter: (page) => !/^\/(newsletter|contact)\//.test(new URL(page).pathname),
     }),
   ],
 

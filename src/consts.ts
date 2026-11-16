@@ -2,15 +2,19 @@
 
 export const SITE_TITLE = 'Critical Builder';
 
-// Used for the home page intro, meta description and RSS feed.
-// TODO: rewrite in your own words.
-export const SITE_DESCRIPTION =
-  'Notes on building software, and on thinking critically about how it gets built.';
+// Used for the home page intro, meta description, RSS feed and social preview image.
+export const SITE_DESCRIPTION = 'Notes on building software in the AI era, and what it means for people.';
 
 // Big heading at the top of the home page.
-export const HOME_HEADING = 'Hello, World!';
+export const HOME_HEADING = 'Hello, humans and bots!';
 
 export const AUTHOR = 'Alex Lobera';
+
+// Shown on the home page and the social preview image. The posts are written with AI.
+export const BYLINE = `Thoughts by ${AUTHOR}, written by AI`;
+
+// Year the site was first published: the start of the footer's copyright range.
+export const FIRST_PUBLISHED_YEAR = 2026;
 
 export const SITE_LANG = 'en';
 
@@ -18,4 +22,5 @@ export const SITE_LANG = 'en';
 export const NAV_LINKS: { href: string; label: string }[] = [
   { href: '/', label: 'Home' },
   { href: '/newsletter', label: 'Newsletter' },
+  { href: '/contact', label: 'Contact' },
 ];

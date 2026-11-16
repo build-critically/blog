@@ -1,5 +1,5 @@
 ---
-import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
+import Turnstile from './Turnstile.astro';
 
 interface Props {
   /** Unique per page so the label points at the right input. */
@@ -25,31 +25,15 @@ const { id = 'newsletter-email' } = Astro.props;
     <button type="submit">Subscribe <span aria-hidden="true">→</span></button>
   </div>
 
-  <!-- Honeypot: hidden from people, filled in by naive bots. -->
+  {/* Honeypot: hidden from people, filled in by naive bots. */}
   <div class="honeypot" aria-hidden="true">
     <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
   </div>
 
-  {
-    PUBLIC_TURNSTILE_SITE_KEY && (
-      <div
-        class="cf-turnstile"
-        data-sitekey={PUBLIC_TURNSTILE_SITE_KEY}
-        data-appearance="interaction-only"
-        data-theme="auto"
-        data-size="flexible"
-      />
-    )
-  }
+  <Turnstile />
 
   <p class="status" role="status" aria-live="polite"></p>
 </form>
-
-{
-  PUBLIC_TURNSTILE_SITE_KEY && (
-    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
-  )
-}
 
 <script>
   type Result = { ok: boolean; error?: string };
@@ -155,9 +139,6 @@ const { id = 'newsletter-email' } = Astro.props;
     width: 1px;
     height: 1px;
     overflow: hidden;
-  }
-  .cf-turnstile {
-    margin-top: 0.75rem;
   }
   .status {
     margin: 0.75rem 0 0;

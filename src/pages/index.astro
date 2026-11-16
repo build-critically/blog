@@ -2,7 +2,7 @@
 import NewsletterSection from '../components/NewsletterSection.astro';
 import FeaturedPost from '../components/FeaturedPost.astro';
 import PostList from '../components/PostList.astro';
-import { AUTHOR, HOME_HEADING, SITE_DESCRIPTION } from '../consts';
+import { BYLINE, HOME_HEADING, SITE_DESCRIPTION } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPosts } from '../lib/posts';
 
@@ -13,7 +13,7 @@ const [latest, ...older] = await getPosts();
   <section class="mb-12">
     <h1 class="mb-4 text-2xl font-bold text-strong">{HOME_HEADING}</h1>
     <p class="max-w-[62ch] leading-7">
-      {SITE_DESCRIPTION} Written by {AUTHOR}. New posts by <a href="/rss.xml" class="link text-link"
+      {SITE_DESCRIPTION} {BYLINE}. New posts by <a href="/rss.xml" class="link text-link"
         >RSS</a
       > or <a href="/newsletter" class="link text-link">email</a>.
     </p>

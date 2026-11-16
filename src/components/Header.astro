@@ -9,18 +9,24 @@ const isActive = (href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
 ---
 
-<header class="flex items-center justify-between gap-3 pt-10 pb-12 sm:gap-4 sm:pt-14 sm:pb-16">
+<header class="flex items-center justify-between gap-2 pt-10 pb-12 sm:gap-4 sm:pt-14 sm:pb-16">
   <a href="/" class="block shrink-0 text-strong" aria-label={`${SITE_TITLE}, home`}>
     {/* 2px per pixel on phones, 3px from `sm` up, so the pixels stay crisp. */}
     <Wordmark class="h-8 w-auto sm:h-12" />
   </a>
 
-  <div class="flex items-center gap-2 text-strong sm:gap-4">
+  <div class="flex items-center gap-1 text-strong sm:gap-4">
     <nav aria-label="Main">
-      <ul class="flex text-[0.8125rem]">
+      <ul class="flex text-xs sm:text-[0.8125rem]">
         {
           NAV_LINKS.map(({ href, label }, i) => (
-            <li class:list={[i > 0 && 'border-l border-accent pl-2 sm:pl-2.5', 'pr-2 leading-none sm:pr-2.5']}>
+            <li
+              class:list={[
+                'leading-none',
+                i > 0 && 'border-l border-accent pl-1.5 sm:pl-2.5',
+                i < NAV_LINKS.length - 1 && 'pr-1.5 sm:pr-2.5',
+              ]}
+            >
               <a
                 href={href}
                 class="text-accent underline-offset-[3px] hover:underline aria-[current=page]:underline"
@@ -36,7 +42,7 @@ const isActive = (href: string) =>
     <div class="flex items-center">
       <a
         href="/rss.xml"
-        class="grid size-9 place-items-center hover:text-accent"
+        class="hidden size-9 place-items-center hover:text-accent sm:grid"
         aria-label="RSS feed"
         title="RSS feed"
       >

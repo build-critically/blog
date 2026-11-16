@@ -1,6 +1,7 @@
 // Cloudflare Workers deployment.
 // Pages are static files from ./dist. A small Worker (worker/index.ts) handles the
-// newsletter endpoints; every other request is served straight from the static assets.
+// newsletter signup and the contact form; every other request is served straight from
+// the static assets.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "criticalbuilder",
@@ -14,26 +15,36 @@
     // Unknown paths get dist/404.html with a 404 status.
     "not_found_handling": "404-page",
     // Only these paths reach the Worker. Everything else is served as static files.
-    "run_worker_first": ["/api/*", "/newsletter/confirm"]
+    "run_worker_first": ["/api/*", "/newsletter/confirm", "/contact"]
   },
   "vars": {
     "SITE_URL": "https://criticalbuilder.com",
     // Must use a domain verified in Resend.
     "NEWSLETTER_FROM": "Critical Builder <newsletter@news.criticalbuilder.com>",
+    // Sender for contact form messages (they arrive with Reply-To set to the visitor).
+    // Must also use a domain verified in Resend.
+    "CONTACT_FROM": "Critical Builder contact form <contact@news.criticalbuilder.com>",
     // Resend → Audience → Segments. Subscribers are added to this segment and
     // newsletters are sent to it.
     "RESEND_SEGMENT_ID": ""
   },
   // Secrets (set with `npx wrangler secret put <NAME>`, or in .dev.vars locally):
   //   RESEND_API_KEY        Resend API key with full access
-  //   NEWSLETTER_SECRET     Random string used to sign confirmation links
-  //   TURNSTILE_SECRET_KEY  Optional. Enables Cloudflare Turnstile bot checks
+  //   SIGNING_SECRET        Random string used to sign confirmation links and contact form tokens
+  //   CONTACT_TO            Your email address, where contact form messages are delivered
+  //   TURNSTILE_SECRET_KEY  Cloudflare Turnstile bot checks (recommended; skipped when unset)
   "ratelimits": [
     {
       "name": "SUBSCRIBE_LIMITER",
       "namespace_id": "1001",
       // At most 5 signup attempts per IP address per minute.
       "simple": { "limit": 5, "period": 60 }
+    },
+    {
+      "name": "CONTACT_LIMITER",
+      "namespace_id": "1002",
+      // At most 3 contact messages per IP address per minute.
+      "simple": { "limit": 3, "period": 60 }
     }
   ],
   "observability": { "enabled": true }

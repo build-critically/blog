@@ -1,0 +1,22 @@
+---
+// Cloudflare Turnstile bot check, used inside a form. Renders nothing unless
+// PUBLIC_TURNSTILE_SITE_KEY is set at build time. With "interaction-only", most visitors
+// never see it; it only shows a challenge when a visit looks suspicious.
+// The Worker verifies the token it adds to the form (TURNSTILE_SECRET_KEY).
+import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
+---
+
+{
+  PUBLIC_TURNSTILE_SITE_KEY && (
+    <>
+      <div
+        class="cf-turnstile mt-3"
+        data-sitekey={PUBLIC_TURNSTILE_SITE_KEY}
+        data-appearance="interaction-only"
+        data-theme="auto"
+        data-size="flexible"
+      />
+      <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+    </>
+  )
+}

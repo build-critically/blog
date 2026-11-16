@@ -1,0 +1,48 @@
+---
+// Pages the contact Worker redirects to when JavaScript is off
+// (with JavaScript, the form shows these messages inline instead).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  const STATUSES = {
+    sent: {
+      title: 'Message sent',
+      body: "Thanks for getting in touch. I'll reply to the email address you gave.",
+      retry: false,
+    },
+    error: {
+      title: "Your message wasn't sent",
+      body: "Something went wrong. Use your browser's back button to return to your message, check it, and try again. If it keeps failing, reload the contact page.",
+      retry: true,
+    },
+  } as const;
+  return Object.entries(STATUSES).map(([status, props]) => ({ params: { status }, props }));
+}
+
+interface Props {
+  title: string;
+  body: string;
+  retry: boolean;
+}
+
+const { title, body, retry } = Astro.props;
+---
+
+<BaseLayout title={title} noindex>
+  <p class="mb-3 text-xs text-muted"><span class="text-accent">$</span> mail critical-builder</p>
+  <h1 class="mb-4 text-2xl font-bold text-strong">{title}</h1>
+  <p class="mb-8 max-w-[62ch] leading-relaxed">{body}</p>
+  <p class="text-xs">
+    {
+      retry ? (
+        <a href="/contact" class="text-accent underline-offset-[3px] hover:underline">
+          Reload the contact page
+        </a>
+      ) : (
+        <a href="/" class="text-accent underline-offset-[3px] hover:underline">
+          ← Back to the blog
+        </a>
+      )
+    }
+  </p>
+</BaseLayout>

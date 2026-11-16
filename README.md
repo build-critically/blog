@@ -50,6 +50,7 @@ Images can sit next to the post (e.g. `src/content/blog/build-vs-buy/diagram.png
 | `/blog/<slug>`       | A post                                         |
 | `/blog/tags/<tag>`   | Posts with a tag                               |
 | `/newsletter`        | Newsletter signup                              |
+| `/contact`           | Contact form                                   |
 | `/rss.xml`           | RSS feed                                       |
 | `/sitemap-index.xml` | Sitemap                                        |
 | `/og/...png`         | Generated social preview images (one per post) |
@@ -71,7 +72,7 @@ To add a page such as `/about`, create `src/pages/about.astro` using `BaseLayout
 
 Signups use double opt-in and need no database:
 
-1. The form posts to `/api/subscribe` (a small Cloudflare Worker, `worker/index.ts`). It checks the email (plus a honeypot field, a per-IP rate limit and, optionally, Cloudflare Turnstile) and emails a signed confirmation link.
+1. The form posts to `/api/subscribe` (a small Cloudflare Worker, `worker/newsletter.ts`). It checks the email (plus a honeypot field, a per-IP rate limit and, optionally, Cloudflare Turnstile) and emails a signed confirmation link.
 2. The link opens `/newsletter/confirm`, where the reader presses **Confirm**. A button rather than the link itself, so email security scanners that open links can't subscribe anyone.
 3. `/api/confirm` checks the signature and adds the contact to a Resend segment.
 
@@ -79,16 +80,19 @@ The form works without JavaScript (the Worker redirects to `/newsletter/check-em
 
 ### One-time setup
 
+This setup also covers the contact form.
+
 1. **Domain.** In Resend → Domains, add the sending domain (`news.criticalbuilder.com` by default; change `NEWSLETTER_FROM` in `wrangler.jsonc` to use another) and add the DNS records it lists in Cloudflare DNS.
 2. **Segment.** In Resend → Audience, create a segment (e.g. "Newsletter") and put its ID in `RESEND_SEGMENT_ID` in `wrangler.jsonc`.
 3. **API key.** In Resend → API Keys, create a key with full access (it needs to manage contacts).
 4. **Worker secrets:**
    ```sh
    npx wrangler secret put RESEND_API_KEY
-   npx wrangler secret put NEWSLETTER_SECRET   # paste the output of: openssl rand -base64 32
+   npx wrangler secret put SIGNING_SECRET   # paste the output of: openssl rand -base64 32
+   npx wrangler secret put CONTACT_TO       # your email address, for contact form messages
    ```
 5. **Local files** (both gitignored): copy `.env.example` to `.env` (used by `npm run newsletter`) and `.dev.vars.example` to `.dev.vars` (used by `npm run preview`).
-6. **Optional, recommended: Turnstile.** In Cloudflare → Turnstile, add a widget for your domain. Set `PUBLIC_TURNSTILE_SITE_KEY` as a build variable (Worker → Settings → Build → Variables) and run `npx wrangler secret put TURNSTILE_SECRET_KEY`.
+6. **Turnstile (recommended).** In Cloudflare → Turnstile, add a widget for your domain. Set `PUBLIC_TURNSTILE_SITE_KEY` as a build variable (Worker → Settings → Build → Variables) and run `npx wrangler secret put TURNSTILE_SECRET_KEY`. Both forms use it once it's set. To try it locally, Cloudflare's test keys always pass: site key `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`.
 
 ### Sending a post
 
@@ -104,9 +108,22 @@ Options: `--send` sends immediately instead of creating a draft, `--preview` onl
 
 The email contains the full post, with absolute links and the same code highlighting as the site. Every email includes Resend's unsubscribe link.
 
+## Contact form
+
+`/contact` sends messages to your inbox through Resend (the same account and domain as the newsletter), from `CONTACT_FROM` in `wrangler.jsonc`, with Reply-To set to the visitor so you can just hit reply. Your address is the `CONTACT_TO` secret, so it never appears in the public repo or the page.
+
+Bots are kept out by `worker/contact.ts`, in four layers:
+
+1. A hidden honeypot field that people never see.
+2. A per-IP rate limit (3 messages a minute).
+3. A signed form token: the Worker stamps the form with the time when it serves `/contact`, and rejects submissions that didn't load the page, arrive within 3 seconds, or are more than a day old.
+4. Cloudflare Turnstile, once it's set up (step 6 above). Most visitors never see it.
+
+Like the newsletter form, it works without JavaScript (redirecting to `/contact/sent` or `/contact/error`).
+
 ## Deploying to Cloudflare
 
-Pages are static files. `wrangler.jsonc` tells Cloudflare to serve `./dist` as static assets, with clean URLs and `404.html` for unknown paths. Only `/api/*` and `/newsletter/confirm` run the Worker.
+Pages are static files. `wrangler.jsonc` tells Cloudflare to serve `./dist` as static assets, with clean URLs and `404.html` for unknown paths. Only `/api/*`, `/newsletter/confirm` and `/contact` run the Worker.
 
 **Automatic deploys from GitHub (recommended):**
 

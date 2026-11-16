@@ -1,0 +1,15 @@
+---
+import ContactForm from '../components/ContactForm.astro';
+import { AUTHOR } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Contact" description={`Send ${AUTHOR} a message.`}>
+  <p class="mb-3 text-xs text-muted"><span class="text-accent">$</span> mail critical-builder</p>
+  <h1 class="mb-4 text-2xl font-bold text-strong">Contact</h1>
+  <p class="mb-8 max-w-[62ch] leading-relaxed">
+    Questions, feedback, or something you'd like to work on together? Send me a message and I'll
+    reply by email.
+  </p>
+  <ContactForm />
+</BaseLayout>

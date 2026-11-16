@@ -25,7 +25,7 @@ Consult these guides before working on related tasks:
 
 - Node 24 (`.nvmrc`). Run `nvm use` before npm commands.
 - Static site, deployed to Cloudflare Workers static assets (`wrangler.jsonc`). Don't add an SSR adapter unless a page needs server rendering.
-- The only server code is the newsletter Worker in `worker/index.ts` (double opt-in via HMAC-signed tokens, Resend REST API). It runs only for paths in `assets.run_worker_first`. It has its own tsconfig; `npm run cf-typegen` regenerates its types after changing `wrangler.jsonc`.
+- The only server code is the Worker in `worker/` (`index.ts` routes, `newsletter.ts` double opt-in signup, `contact.ts` contact form, `shared.ts` Resend client, bot checks and HMAC-signed tokens). It runs only for paths in `assets.run_worker_first`. It has its own tsconfig; `npm run cf-typegen` regenerates its types after changing `wrangler.jsonc`. Never put the owner's email address in the repo: contact messages go to the `CONTACT_TO` secret.
 - `npm run newsletter -- <slug>` (scripts/newsletter.ts) builds a broadcast from `dist/blog/<slug>.html`, using the `email-content:start/end` markers and the `data-post-number` element in the post template. Keep both, and keep its email colours in sync with `global.css`.
 - With `build.format: 'file'`, `Astro.url.pathname` ends in `.html` at build time. Use `cleanPath()` from `src/lib/url.ts` for anything URL-related.
 - The home page lists all posts; `/blog` is a temporary 302 to `/` (`public/_redirects`) until it becomes a real archive page.

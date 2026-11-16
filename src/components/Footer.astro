@@ -1,14 +1,16 @@
 ---
-import { AUTHOR, NAV_LINKS } from '../consts';
+import { AUTHOR, FIRST_PUBLISHED_YEAR, NAV_LINKS } from '../consts';
 
+// "2026", then "2026–2027" once the site is rebuilt in a later year.
 const year = new Date().getFullYear();
+const years = year > FIRST_PUBLISHED_YEAR ? `${FIRST_PUBLISHED_YEAR}–${year}` : `${FIRST_PUBLISHED_YEAR}`;
 const links = [...NAV_LINKS, { href: '/rss.xml', label: 'RSS' }];
 ---
 
 <footer
   class="mt-20 flex flex-col items-center justify-between gap-3 border-t border-dashed border-rule pt-6 pb-10 text-xs text-muted sm:flex-row"
 >
-  <p>Copyright © {year} {AUTHOR}</p>
+  <p>Copyright © {years} {AUTHOR}</p>
   <nav aria-label="More on this site">
     <ul class="flex flex-wrap justify-center gap-x-4 gap-y-1">
       {
