@@ -6,7 +6,7 @@ export const SITE_TITLE = 'Build Critically';
 export const SITE_DESCRIPTION = 'Notes on building software in the AI era, and what it means for people.';
 
 // Big heading at the top of the home page.
-export const HOME_HEADING = 'Hello, humans and bots!';
+export const HOME_HEADING = 'Hello, humans and others!';
 
 export const AUTHOR = 'Alex Lobera';
 
