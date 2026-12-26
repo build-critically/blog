@@ -38,7 +38,15 @@ export const WORDMARK_WIDTH = width;
 export const WORDMARK_HEIGHT = WORDMARK.length;
 
 /** Rows of the "BC" mark, with the same marks as `WORDMARK`. Keep public/favicon.svg in sync. */
-export const MARK: string[] = ['ii.aaa', 'i.ia..', 'ii.a..', 'i.ia..', 'ii.aaa'];
+export const MARK: string[] = [
+  'iii..aa.',
+  'i..ia..a',
+  'i..ia...',
+  'iii.a...',
+  'i..ia...',
+  'i..ia..a',
+  'iii..aa.',
+];
 
 export interface Run {
   x: number;
