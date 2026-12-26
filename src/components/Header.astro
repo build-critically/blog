@@ -1,6 +1,7 @@
 ---
 import { NAV_LINKS, SITE_TITLE } from '../consts';
 import { cleanPath } from '../lib/url';
+import Mark from './Mark.astro';
 import Wordmark from './Wordmark.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
@@ -9,57 +10,62 @@ const isActive = (href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
 ---
 
-<header class="flex items-center justify-between gap-2 pt-10 pb-12 sm:gap-4 sm:pt-14 sm:pb-16">
-  <a href="/" class="block shrink-0 text-strong" aria-label={`${SITE_TITLE}, home`}>
-    {/* 2px per pixel on phones, 3px from `sm` up, so the pixels stay crisp. */}
-    <Wordmark class="h-8 w-auto sm:h-12" />
-  </a>
+{/* On phones the logo and menu don't fit side by side, so the menu and buttons wrap to a second row. */}
+<header
+  class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-10 pb-12 text-strong sm:flex-nowrap sm:gap-4 sm:pt-14 sm:pb-16"
+>
+  <div class="shrink-0 basis-full sm:basis-auto">
+    <a href="/" class="inline-flex items-center gap-2.5 align-top sm:gap-3.75" aria-label={`${SITE_TITLE}, home`}>
+      {/* The wordmark is 2px per pixel on phones, 3px from `sm` up, so the pixels stay crisp. */}
+      <Mark class="h-8 w-auto sm:h-12" />
+      <Wordmark class="h-8 w-auto sm:h-12" />
+    </a>
+  </div>
 
-  <div class="flex items-center gap-1 text-strong sm:gap-4">
-    <nav aria-label="Main">
-      <ul class="flex text-xs sm:text-[0.8125rem]">
-        {
-          NAV_LINKS.map(({ href, label }, i) => (
-            <li
-              class:list={[
-                'leading-none',
-                i > 0 && 'border-l border-accent pl-1.5 sm:pl-2.5',
-                i < NAV_LINKS.length - 1 && 'pr-1.5 sm:pr-2.5',
-              ]}
+  <nav class="sm:ml-auto" aria-label="Main">
+    <ul class="flex text-xs sm:text-[0.8125rem]">
+      {
+        NAV_LINKS.map(({ href, label }, i) => (
+          <li
+            class:list={[
+              'leading-none',
+              i > 0 && 'border-l border-accent pl-1.5 sm:pl-2.5',
+              i < NAV_LINKS.length - 1 && 'pr-1.5 sm:pr-2.5',
+            ]}
+          >
+            <a
+              href={href}
+              class="text-accent underline-offset-[3px] hover:underline aria-[current=page]:underline"
+              aria-current={isActive(href) ? 'page' : undefined}
             >
-              <a
-                href={href}
-                class="text-accent underline-offset-[3px] hover:underline aria-[current=page]:underline"
-                aria-current={isActive(href) ? 'page' : undefined}
-              >
-                {label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-    <div class="flex items-center">
-      <a
-        href="/rss.xml"
-        class="hidden size-9 place-items-center hover:text-accent sm:grid"
-        aria-label="RSS feed"
-        title="RSS feed"
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="flex items-center">
+    <a
+      href="/rss.xml"
+      class="hidden size-9 place-items-center hover:text-accent sm:grid"
+      aria-label="RSS feed"
+      title="RSS feed"
+    >
+      <svg
+        class="size-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        aria-hidden="true"
       >
-        <svg
-          class="size-5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"></path>
-          <circle cx="6" cy="18" r="1.2" fill="currentColor" stroke="none"></circle>
-        </svg>
-      </a>
-      <ThemeToggle />
-    </div>
+        <path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"></path>
+        <circle cx="6" cy="18" r="1.2" fill="currentColor" stroke="none"></circle>
+      </svg>
+    </a>
+    <ThemeToggle />
   </div>
 </header>

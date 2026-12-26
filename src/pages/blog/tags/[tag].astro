@@ -16,7 +16,7 @@ const { tag } = Astro.props;
 const count = `${tag.posts.length} ${tag.posts.length === 1 ? 'post' : 'posts'}`;
 ---
 
-<BaseLayout title={`Posts tagged “${tag.name}”`} description={`Posts about ${tag.name} on Critical Builder.`}>
+<BaseLayout title={`Posts tagged “${tag.name}”`} description={`Posts about ${tag.name} on Build Critically.`}>
   <p class="mb-2 text-xs">
     <a href="/" class="text-accent underline-offset-[3px] hover:underline">← All posts</a>
   </p>

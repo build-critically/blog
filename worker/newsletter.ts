@@ -13,6 +13,7 @@ import {
   normalizeEmail,
   passesTurnstile,
   resend,
+  sha256Hex,
   signToken,
   succeed,
   TOKEN_PATTERN,
@@ -22,6 +23,8 @@ import {
 } from './shared';
 
 const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/** Signing up again within this window doesn't send a second email. */
+const RESEND_WINDOW_MS = 10 * 60 * 1000;
 const ERROR_PAGE = '/newsletter/error';
 
 export async function subscribe(request: Request, env: Env): Promise<Response> {
@@ -46,12 +49,15 @@ export async function subscribe(request: Request, env: Env): Promise<Response> {
     return fail(request, 'server', 500, ERROR_PAGE);
   }
 
-  const token = await signToken(env.SIGNING_SECRET, { p: 'confirm', e: email, t: Date.now() });
+  // Rounded down, so repeated signups in the same window produce the same token and the same email.
+  // Resend rejects an idempotency key that is reused with different content.
+  const issued = Math.floor(Date.now() / RESEND_WINDOW_MS) * RESEND_WINDOW_MS;
+  const token = await signToken(env.SIGNING_SECRET, { p: 'confirm', e: email, t: issued });
   const confirmUrl = `${env.SITE_URL}/newsletter/confirm?token=${token}`;
 
   const sent = await resend(env, 'POST', '/emails', confirmationEmail(env, email, confirmUrl), {
-    // Repeated submissions within 10 minutes don't send duplicate emails.
-    'Idempotency-Key': `confirm/${email}/${Math.floor(Date.now() / 600_000)}`,
+    // Hashed because keys are limited to 256 characters.
+    'Idempotency-Key': `confirm/${await sha256Hex(token)}`,
   });
   if (!sent.ok) {
     console.error('Failed to send confirmation email', sent.status, await sent.text());
@@ -105,7 +111,7 @@ async function addContact(env: Env, email: string): Promise<boolean> {
   });
   if (created.ok) return true;
 
-  // Most likely the contact already exists (e.g. they unsubscribed and came back).
+  // Resend updates an existing contact in the call above. If that failed, try it step by step.
   const createError = await created.text();
   // Same as Resend's SDK: the address goes in the path as-is, only URL-unsafe characters escaped.
   const path = `/contacts/${encodeURIComponent(email).replace('%40', '@')}`;
@@ -116,11 +122,9 @@ async function addContact(env: Env, email: string): Promise<boolean> {
   }
 
   const joined = await resend(env, 'POST', `${path}/segments/${segment}`);
-  if (!joined.ok && joined.status !== 409) {
-    // Usually means they're already in the segment, which is fine. Log anything else.
-    console.warn('Adding existing contact to segment returned', joined.status, await joined.text());
-  }
-  return true;
+  // Joining a segment they're already in succeeds, so any error means they wouldn't get the newsletter.
+  if (!joined.ok) console.error('Failed to add contact to segment', joined.status, await joined.text());
+  return joined.ok;
 }
 
 function confirmationEmail(env: Env, to: string, confirmUrl: string) {
@@ -128,9 +132,9 @@ function confirmationEmail(env: Env, to: string, confirmUrl: string) {
   return {
     from: env.NEWSLETTER_FROM,
     to,
-    subject: 'Confirm your subscription to Critical Builder',
+    subject: 'Confirm your subscription to Build Critically',
     text: [
-      'Confirm your subscription to Critical Builder',
+      'Confirm your subscription to Build Critically',
       '',
       'Open this link to start getting new posts by email:',
       confirmUrl,

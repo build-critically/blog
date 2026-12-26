@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite';
 // https://astro.build/config
 export default defineConfig({
   // Used for canonical URLs, the sitemap, RSS and social-preview images.
-  site: 'https://criticalbuilder.com',
+  site: 'https://buildcritically.com',
 
   // Clean URLs: /blog/my-post (no trailing slash), emitted as blog/my-post.html.
   // Cloudflare serves these at the extensionless path.

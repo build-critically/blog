@@ -4,7 +4,7 @@
 // the static assets.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "criticalbuilder",
+  "name": "buildcritically",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": {
@@ -18,15 +18,15 @@
     "run_worker_first": ["/api/*", "/newsletter/confirm", "/contact"]
   },
   "vars": {
-    "SITE_URL": "https://criticalbuilder.com",
+    "SITE_URL": "https://buildcritically.com",
     // Must use a domain verified in Resend.
-    "NEWSLETTER_FROM": "Critical Builder <newsletter@news.criticalbuilder.com>",
+    "NEWSLETTER_FROM": "Build Critically <newsletter@news.buildcritically.com>",
     // Sender for contact form messages (they arrive with Reply-To set to the visitor).
     // Must also use a domain verified in Resend.
-    "CONTACT_FROM": "Critical Builder contact form <contact@news.criticalbuilder.com>",
+    "CONTACT_FROM": "Build Critically contact form <contact@news.buildcritically.com>",
     // Resend → Audience → Segments. Subscribers are added to this segment and
     // newsletters are sent to it.
-    "RESEND_SEGMENT_ID": ""
+    "RESEND_SEGMENT_ID": "001c637b-1b0a-4069-b008-401651d62c21"
   },
   // Secrets (set with `npx wrangler secret put <NAME>`, or in .dev.vars locally):
   //   RESEND_API_KEY        Resend API key with full access

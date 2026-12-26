@@ -1,19 +1,13 @@
 ---
-// The pixel wordmark (CRITICAL / BUILDER). One unit in the viewBox is one pixel of the design,
+// The pixel wordmark (BUILD / CRITICALLY). One unit in the viewBox is one pixel of the design,
 // so a height that's a multiple of 16px keeps every pixel crisp.
-import { WORDMARK_HEIGHT, WORDMARK_WIDTH, wordmarkRuns } from '../lib/wordmark';
+import { WORDMARK, WORDMARK_HEIGHT, WORDMARK_WIDTH, pixelPath } from '../lib/wordmark';
 
 interface Props {
   class?: string;
 }
 
 const { class: className } = Astro.props;
-const runs = wordmarkRuns();
-const path = (mark: 'i' | 'a') =>
-  runs
-    .filter((run) => run.mark === mark)
-    .map(({ x, y, length }) => `M${x} ${y}h${length}v1h-${length}z`)
-    .join('');
 ---
 
 <svg
@@ -23,6 +17,6 @@ const path = (mark: 'i' | 'a') =>
   aria-hidden="true"
   focusable="false"
 >
-  <path d={path('i')} fill="currentColor"></path>
-  <path d={path('a')} fill="var(--accent)"></path>
+  <path d={pixelPath(WORDMARK, 'i')} fill="currentColor"></path>
+  <path d={pixelPath(WORDMARK, 'a')} fill="var(--accent)"></path>
 </svg>

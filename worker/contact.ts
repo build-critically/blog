@@ -75,7 +75,7 @@ export async function contact(request: Request, env: Env): Promise<Response> {
 
   const sent = await resend(env, 'POST', '/emails', contactEmail(env, { name, email, message }), {
     // A double-submitted form sends one email.
-    'Idempotency-Key': `contact/${await sha256Hex(`${token}\n${email}\n${message}`)}`,
+    'Idempotency-Key': `contact/${await sha256Hex(`${token}\n${name}\n${email}\n${message}`)}`,
   });
   if (!sent.ok) {
     console.error('Failed to send contact message', sent.status, await sent.text());

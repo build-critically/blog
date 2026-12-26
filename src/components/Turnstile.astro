@@ -3,6 +3,7 @@
 // PUBLIC_TURNSTILE_SITE_KEY is set at build time. With "interaction-only", most visitors
 // never see it; it only shows a challenge when a visit looks suspicious.
 // The Worker verifies the token it adds to the form (TURNSTILE_SECRET_KEY).
+// The widget needs JavaScript, so without it the forms can't be sent: say so.
 import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
 ---
 
@@ -16,6 +17,11 @@ import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
         data-theme="auto"
         data-size="flexible"
       />
+      <noscript>
+        <p class="mt-3 text-xs text-accent">
+          This form needs JavaScript for its spam check. Please turn it on and reload the page.
+        </p>
+      </noscript>
       <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
     </>
   )

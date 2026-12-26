@@ -1,5 +1,5 @@
 {
-  "name": "criticalbuilder",
+  "name": "buildcritically",
   "type": "module",
   "version": "0.0.1",
   "engines": {
@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro build && wrangler dev",
+    "preview": "PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA astro build && wrangler dev --var SITE_URL:http://localhost:8787",
     "check": "astro check && npm run cf-typegen --silent && tsc -p worker",
     "cf-typegen": "wrangler types worker/worker-configuration.d.ts",
     "newsletter": "node --env-file-if-exists=.env scripts/newsletter.ts",

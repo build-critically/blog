@@ -1,0 +1,21 @@
+---
+// The pixel "BC" mark, shown next to the wordmark in the header.
+import { MARK, pixelPath } from '../lib/wordmark';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg
+  class={className}
+  viewBox={`0 0 ${MARK[0].length} ${MARK.length}`}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={pixelPath(MARK, 'i')} fill="currentColor"></path>
+  <path d={pixelPath(MARK, 'a')} fill="var(--accent)"></path>
+</svg>

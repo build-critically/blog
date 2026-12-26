@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
-import { WORDMARK_HEIGHT, WORDMARK_WIDTH, wordmarkRuns } from './wordmark';
+import { WORDMARK, WORDMARK_HEIGHT, WORDMARK_WIDTH, pixelRuns } from './wordmark';
 
 type FontWeight = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900;
 interface FontSpec {
@@ -52,7 +52,7 @@ const wordmark = (px: number) =>
       width: `${WORDMARK_WIDTH * px}px`,
       height: `${WORDMARK_HEIGHT * px}px`,
     },
-    wordmarkRuns().map(({ x, y, length, mark }) =>
+    pixelRuns(WORDMARK).map(({ x, y, length, mark }) =>
       el('div', {
         position: 'absolute',
         left: `${x * px}px`,

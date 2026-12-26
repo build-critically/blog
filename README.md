@@ -1,4 +1,4 @@
-# Critical Builder
+# Build Critically
 
 Personal blog built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com), deployed to Cloudflare. The look (monospace type, light and dark themes, colours) follows the MIT-licensed [Astro Cactus](https://github.com/chrismwilliams/astro-theme-cactus) theme.
 
@@ -11,7 +11,7 @@ Requires Node 24 (`nvm use` picks it up from `.nvmrc`).
 | `npm install`                   | Install dependencies                                                  |
 | `npm run dev`                   | Dev server at `localhost:4321` for writing (drafts are visible)       |
 | `npm run build`                 | Production build to `./dist`                                          |
-| `npm run preview`               | Build, then run the site and newsletter Worker at `localhost:8787`    |
+| `npm run preview`               | Build, then run the site and Worker at `localhost:8787` (sends real email) |
 | `npm run check`                 | Type-check the site and the Worker                                    |
 | `npm run newsletter -- <slug>`  | Turn a published post into a Resend broadcast (see below)             |
 | `npm run deploy`                | Build and deploy to Cloudflare from your machine                      |
@@ -65,7 +65,7 @@ To add a page such as `/about`, create `src/pages/about.astro` using `BaseLayout
 - `astro.config.mjs`: `site` must be the production URL (used for canonical links, RSS, sitemap and social images).
 - `src/styles/global.css`: Tailwind setup and the colour tokens for light and dark mode. Tailwind classes like `bg-bg`, `text-muted` and `text-accent` use these tokens, so they switch with the theme.
 - `src/styles/prose.css`: article typography.
-- `src/lib/wordmark.ts`: the pixel wordmark (letter shapes and layout), drawn by `src/components/Wordmark.astro` in the header and by `src/lib/og.ts` on social images. `public/favicon.svg` is a short pixel "CB" version.
+- `src/lib/wordmark.ts`: the pixel logo. The "BC" mark and the wordmark are drawn in the header by `src/components/Mark.astro` and `src/components/Wordmark.astro`; `src/lib/og.ts` puts the wordmark on social images. `public/favicon.svg` is a copy of the mark, so change both together.
 - `src/lib/og.ts`: the social preview images.
 
 ## Newsletter (Resend)
@@ -76,13 +76,15 @@ Signups use double opt-in and need no database:
 2. The link opens `/newsletter/confirm`, where the reader presses **Confirm**. A button rather than the link itself, so email security scanners that open links can't subscribe anyone.
 3. `/api/confirm` checks the signature and adds the contact to a Resend segment.
 
-The form works without JavaScript (the Worker redirects to `/newsletter/check-email`, `/confirmed`, `/expired` or `/error`); with JavaScript it shows messages inline.
+With JavaScript, the form shows messages inline. Without it, the Worker redirects to `/newsletter/check-email`, `/confirmed`, `/expired` or `/error`. Turnstile itself needs JavaScript, so once it's set up, signing up does too, and the form says so.
+
+`npm run preview` uses the real Resend account from `.dev.vars`: signups send real emails (with links to `localhost`) and confirming adds a real contact. To test without sending anything, add `RESEND_API_URL` to `.dev.vars`, pointing to a mock server.
 
 ### One-time setup
 
 This setup also covers the contact form.
 
-1. **Domain.** In Resend → Domains, add the sending domain (`news.criticalbuilder.com` by default; change `NEWSLETTER_FROM` in `wrangler.jsonc` to use another) and add the DNS records it lists in Cloudflare DNS.
+1. **Domain.** In Resend → Domains, add the sending domain (`news.buildcritically.com` by default; change `NEWSLETTER_FROM` in `wrangler.jsonc` to use another) and add the DNS records it lists in Cloudflare DNS.
 2. **Segment.** In Resend → Audience, create a segment (e.g. "Newsletter") and put its ID in `RESEND_SEGMENT_ID` in `wrangler.jsonc`.
 3. **API key.** In Resend → API Keys, create a key with full access (it needs to manage contacts).
 4. **Worker secrets:**
@@ -92,7 +94,7 @@ This setup also covers the contact form.
    npx wrangler secret put CONTACT_TO       # your email address, for contact form messages
    ```
 5. **Local files** (both gitignored): copy `.env.example` to `.env` (used by `npm run newsletter`) and `.dev.vars.example` to `.dev.vars` (used by `npm run preview`).
-6. **Turnstile (recommended).** In Cloudflare → Turnstile, add a widget for your domain. Set `PUBLIC_TURNSTILE_SITE_KEY` as a build variable (Worker → Settings → Build → Variables) and run `npx wrangler secret put TURNSTILE_SECRET_KEY`. Both forms use it once it's set. To try it locally, Cloudflare's test keys always pass: site key `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`.
+6. **Turnstile (recommended).** In Cloudflare → Turnstile, add a widget for your domain. Put `PUBLIC_TURNSTILE_SITE_KEY=<site key>` in `.env.production` (gitignored; used by `npm run deploy`), or set it as a build variable if Cloudflare builds from GitHub (Worker → Settings → Build → Variables). Then run `npx wrangler secret put TURNSTILE_SECRET_KEY`. Set both or neither: with only the secret, both forms reject every message. `npm run preview` uses Cloudflare's test site key, which always passes; pair it with the test secret in `.dev.vars` (see `.dev.vars.example`).
 
 ### Sending a post
 
@@ -119,7 +121,7 @@ Bots are kept out by `worker/contact.ts`, in four layers:
 3. A signed form token: the Worker stamps the form with the time when it serves `/contact`, and rejects submissions that didn't load the page, arrive within 3 seconds, or are more than a day old.
 4. Cloudflare Turnstile, once it's set up (step 6 above). Most visitors never see it.
 
-Like the newsletter form, it works without JavaScript (redirecting to `/contact/sent` or `/contact/error`).
+Like the newsletter form, it works without JavaScript (redirecting to `/contact/sent` or `/contact/error`) only while Turnstile is off.
 
 ## Deploying to Cloudflare
 
@@ -127,7 +129,7 @@ Pages are static files. `wrangler.jsonc` tells Cloudflare to serve `./dist` as s
 
 **Automatic deploys from GitHub (recommended):**
 
-1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository** → pick `criticalbuilder`.
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository** → pick `build-critically/blog`. Name the Worker `buildcritically`: it must match `name` in `wrangler.jsonc`, or the build fails.
 2. Build command: `npm run build`. Deploy command: `npx wrangler deploy`.
 3. Every push to `main` deploys. Other branches get preview URLs.
 4. Add the custom domain under the Worker's **Settings → Domains & Routes**.

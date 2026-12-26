@@ -53,7 +53,7 @@ const text = [
   `Read it on the web: ${postUrl}`,
   '',
   '—',
-  'You are receiving this because you subscribed to Critical Builder.',
+  'You are receiving this because you subscribed to Build Critically.',
   'Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}',
 ].join('\n');
 
@@ -201,13 +201,13 @@ function emailHtml(post: BuiltPost, postUrl: string, siteUrl: string): string {
   <tr><td align="center" style="padding:36px 18px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
       <tr><td class="wrap">
-        <p class="brand" style="margin:0;">CRITICAL<br><span style="color:#cb2a42;">BUILDER</span></p>
+        <p class="brand" style="margin:0;">BUILD<br><span style="color:#cb2a42;">CRITICALLY</span></p>
         <p class="meta"><b>${post.number}</b> / ${post.date} / <a href="${postUrl}">Read on the web</a></p>
         <h1 class="title"><a href="${postUrl}">${post.titleHtml}</a></h1>
         <p class="dek">${post.descriptionHtml}</p>
         <div class="content">${emailSafe(post.contentHtml, siteUrl)}</div>
         <p class="cta"><a href="${postUrl}">Read it on ${host} &rarr;</a></p>
-        <p class="footer">You're receiving this because you subscribed to Critical Builder at ${host}.
+        <p class="footer">You're receiving this because you subscribed to Build Critically at ${host}.
           <a href="{{{RESEND_UNSUBSCRIBE_URL}}}">Unsubscribe</a>.</p>
       </td></tr>
     </table>

@@ -193,7 +193,7 @@ export function emailLayout(body: string): string {
     <tr><td align="center" style="padding:36px 16px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:Menlo,Consolas,'SF Mono','Courier New',monospace;color:#22272a;">
         <tr><td style="font-size:15px;line-height:1.15;font-weight:bold;letter-spacing:2px;color:#121212;padding-bottom:28px;">
-          CRITICAL<br><span style="color:#cb2a42;">BUILDER</span>
+          BUILD<br><span style="color:#cb2a42;">CRITICALLY</span>
         </td></tr>
         ${body}
       </table>

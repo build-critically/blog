@@ -1,6 +1,6 @@
 // Site-wide settings. Edit these to change the copy shown across the site.
 
-export const SITE_TITLE = 'Critical Builder';
+export const SITE_TITLE = 'Build Critically';
 
 // Used for the home page intro, meta description, RSS feed and social preview image.
 export const SITE_DESCRIPTION = 'Notes on building software in the AI era, and what it means for people.';
