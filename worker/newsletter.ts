@@ -50,14 +50,14 @@ export async function subscribe(request: Request, env: Env): Promise<Response> {
   }
 
   // Rounded down, so repeated signups in the same window produce the same token and the same email.
-  // Resend rejects an idempotency key that is reused with different content.
   const issued = Math.floor(Date.now() / RESEND_WINDOW_MS) * RESEND_WINDOW_MS;
   const token = await signToken(env.SIGNING_SECRET, { p: 'confirm', e: email, t: issued });
   const confirmUrl = `${env.SITE_URL}/newsletter/confirm?token=${token}`;
 
-  const sent = await resend(env, 'POST', '/emails', confirmationEmail(env, email, confirmUrl), {
-    // Hashed because keys are limited to 256 characters.
-    'Idempotency-Key': `confirm/${await sha256Hex(token)}`,
+  const message = confirmationEmail(env, email, confirmUrl);
+  const sent = await resend(env, 'POST', '/emails', message, {
+    // From the whole email, because Resend rejects a key that is reused with different content.
+    'Idempotency-Key': `confirm/${await sha256Hex(JSON.stringify(message))}`,
   });
   if (!sent.ok) {
     console.error('Failed to send confirmation email', sent.status, await sent.text());
@@ -73,7 +73,10 @@ export async function confirm(request: Request, env: Env): Promise<Response> {
 
   const payload = await verifyToken(env.SIGNING_SECRET, token, 'confirm');
   if (!payload?.e) return fail(request, 'invalid_token', 400, ERROR_PAGE);
-  if (Date.now() - payload.t > TOKEN_TTL_MS) return fail(request, 'expired', 400, '/newsletter/expired');
+  // The token's time is rounded down by up to one window, so allow for that.
+  if (Date.now() - payload.t > TOKEN_TTL_MS + RESEND_WINDOW_MS) {
+    return fail(request, 'expired', 400, '/newsletter/expired');
+  }
 
   if (!env.RESEND_SEGMENT_ID) {
     console.error('Newsletter is not configured: RESEND_SEGMENT_ID is empty.');
@@ -101,30 +104,18 @@ export async function confirmPage(request: Request, env: Env): Promise<Response>
     .transform(page);
 }
 
-/** Creates the contact, or re-subscribes an existing one, in the newsletter segment. */
+/**
+ * Adds the contact to the newsletter segment. Resend updates an existing contact in the same call, so
+ * someone who unsubscribed is only opted back in if they're added to the segment too.
+ */
 async function addContact(env: Env, email: string): Promise<boolean> {
-  const segment = env.RESEND_SEGMENT_ID;
   const created = await resend(env, 'POST', '/contacts', {
     email,
     unsubscribed: false,
-    segments: [{ id: segment }],
+    segments: [{ id: env.RESEND_SEGMENT_ID }],
   });
-  if (created.ok) return true;
-
-  // Resend updates an existing contact in the call above. If that failed, try it step by step.
-  const createError = await created.text();
-  // Same as Resend's SDK: the address goes in the path as-is, only URL-unsafe characters escaped.
-  const path = `/contacts/${encodeURIComponent(email).replace('%40', '@')}`;
-  const updated = await resend(env, 'PATCH', path, { unsubscribed: false });
-  if (!updated.ok) {
-    console.error('Failed to add contact', created.status, createError, updated.status, await updated.text());
-    return false;
-  }
-
-  const joined = await resend(env, 'POST', `${path}/segments/${segment}`);
-  // Joining a segment they're already in succeeds, so any error means they wouldn't get the newsletter.
-  if (!joined.ok) console.error('Failed to add contact to segment', joined.status, await joined.text());
-  return joined.ok;
+  if (!created.ok) console.error('Failed to add contact', created.status, await created.text());
+  return created.ok;
 }
 
 function confirmationEmail(env: Env, to: string, confirmUrl: string) {

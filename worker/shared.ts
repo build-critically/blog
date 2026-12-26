@@ -31,8 +31,12 @@ export type ErrorCode =
   | 'expired'
   | 'server';
 
+/** Give up on each call to Resend or Turnstile after this long, so visitors get an error message, not a hanging form. */
+const FETCH_TIMEOUT_MS = 10_000;
+
 // ── Resend ────────────────────────────────────────────────────────────────
 
+/** Calls the Resend API. If Resend can't be reached or stops responding, returns a 504 response instead of throwing. */
 export async function resend(
   env: Env,
   method: string,
@@ -50,13 +54,24 @@ export async function resend(
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   };
-  let res = await fetch(`${base}${path}`, init);
-  // Resend allows a few requests per second; retry once if we hit that.
-  if (res.status === 429) {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    res = await fetch(`${base}${path}`, init);
-  }
-  return res;
+  const send = async () => {
+    try {
+      const res = await fetch(`${base}${path}`, { ...init, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      if (res.ok) return res;
+      // Read error details here, where a stalled body is caught. Callers can then read them safely.
+      return new Response((await res.text()) || null, { status: res.status });
+    } catch (error) {
+      return new Response(String(error), { status: 504 });
+    }
+  };
+  const res = await send();
+  // Retry once if we hit Resend's rate limit, or if an identical email is still being sent.
+  const retry =
+    res.status === 429 ||
+    (res.status === 409 && (await res.clone().text()).includes('concurrent_idempotent_requests'));
+  if (!retry) return res;
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  return send();
 }
 
 // ── Bot checks ────────────────────────────────────────────────────────────
@@ -82,9 +97,17 @@ export async function passesTurnstile(env: Env, form: FormData, ip: string): Pro
   body.append('secret', env.TURNSTILE_SECRET_KEY);
   body.append('response', String(token));
   body.append('remoteip', ip);
-  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
-  const result = await res.json<{ success: boolean }>().catch(() => ({ success: false }));
-  return result.success;
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body,
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    return (await res.json<{ success: boolean }>()).success;
+  } catch (error) {
+    console.error('Turnstile check failed', error);
+    return false;
+  }
 }
 
 // ── Input ─────────────────────────────────────────────────────────────────

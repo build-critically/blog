@@ -131,7 +131,7 @@ Pages are static files. `wrangler.jsonc` tells Cloudflare to serve `./dist` as s
 
 1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository** → pick `build-critically/blog`. Name the Worker `buildcritically`: it must match `name` in `wrangler.jsonc`, or the build fails.
 2. Build command: `npm run build`. Deploy command: `npx wrangler deploy`.
-3. Every push to `main` deploys. Other branches get preview URLs.
+3. Every push to `main` deploys. Preview URLs for other branches need extra setup, because previews don't use the production settings or secrets: see [Worker Previews](https://developers.cloudflare.com/workers/previews/configuration/).
 4. Add the custom domain under the Worker's **Settings → Domains & Routes**.
 
 **From your machine:** `npx wrangler login` once, then `npm run deploy`.
